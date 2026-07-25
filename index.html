@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>coop view</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0e14; }
+      #scene { position: fixed; inset: 0; display: block; }
+      #hud {
+        position: fixed; top: 12px; left: 14px; color: #f4ead2;
+        font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.55); pointer-events: none;
+        white-space: pre;
+      }
+      #loading {
+        position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+        color: #f4ead2; font: 15px ui-monospace, SFMono-Regular, Menlo, monospace;
+        background: #0b0e14; z-index: 10;
+      }
+      #attribution {
+        position: fixed; bottom: 8px; right: 10px; color: rgba(244, 234, 210, 0.55);
+        font: 10px ui-monospace, SFMono-Regular, Menlo, monospace;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.5); pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <div id="hud"></div>
+    <div id="loading">warming up the coop…</div>
+    <div id="attribution">Imagery © Esri · Maxar · Earthstar Geographics · Buildings © OpenStreetMap contributors</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

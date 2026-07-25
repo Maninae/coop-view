@@ -1,0 +1,7 @@
+# Private site data: satellite texture, coordinates, traced yard features.
+# Never committed; the repo stays free of the family's location.
+assets-private/
+
+node_modules/
+dist/
+.DS_Store
