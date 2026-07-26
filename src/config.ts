@@ -4,6 +4,10 @@
 
 export const SITE_CONFIG_URL = '/assets-private/site-config.json'
 export const GROUND_TEXTURE_URL = '/assets-private/ground.jpg'
+/** Public-demo blobs (AES-GCM, see site/crypto.ts). Relative paths so they
+ *  resolve under a GitHub Pages subpath. */
+export const ENCRYPTED_CONFIG_URL = 'assets-encrypted/site-config.json.enc'
+export const ENCRYPTED_GROUND_URL = 'assets-encrypted/ground.jpg.enc'
 
 /** Frame-loop delta clamp so a backgrounded tab doesn't teleport chickens. */
 export const MAX_FRAME_DELTA_S = 0.1
@@ -12,14 +16,19 @@ export const MAX_FRAME_DELTA_S = 0.1
 export const CAMERA_FOV_DEG = 50
 export const CAMERA_MIN_DIST_M = 6
 export const CAMERA_MAX_DIST_M = 110
-export const CAMERA_START_POS: [number, number, number] = [30, 14, 26]
-export const CAMERA_START_TARGET: [number, number, number] = [10, 1, 4]
+// High enough to clear the southern neighbor's gable from the SE approach.
+export const CAMERA_START_POS: [number, number, number] = [38, 24, 32]
+export const CAMERA_START_TARGET: [number, number, number] = [8, 1, 4]
 
 /** Stylized-geometry palette (satellite ground carries the realism). */
 export const PALETTE = {
   wallCream: 0xe8dcc3,
   roofBrown: 0x8a5a3c,
   roofTargetRed: 0x9c4632,
+  /** Muted rotation for neighbor gable roofs (seeded per house). */
+  neighborRoofTones: [0x8a7f72, 0x7d6c5a, 0x6e7076, 0x857468] as number[],
+  windowTrim: 0xf5f2ea,
+  doorBrown: 0x6b4a2e,
   fenceWood: 0x9a7b55,
   trunkBrown: 0x6e4f33,
   leafGreen: 0x5f8f4e,
@@ -31,10 +40,10 @@ export const PALETTE = {
 export const HOUSE_HEIGHT_DEFAULT_M = 4.6
 export const FENCE_HEIGHT_M = 1.8
 
-/** The two residents. Names are placeholders until the family weighs in. */
+/** The two residents. */
 export const CHICKEN_PRESETS = [
-  { name: 'Hen One', bodyColor: 0x9c5b33, accentColor: 0x6e3d20 },
-  { name: 'Hen Two', bodyColor: 0xf2ede2, accentColor: 0xd9cfba },
+  { name: 'Pidgey', bodyColor: 0x9c5b33, accentColor: 0x6e3d20 },
+  { name: 'HeiHei', bodyColor: 0x2a2a30, accentColor: 0x45454e },
 ] as const
 
 export const CHICKEN_WALK_SPEED_M_S = 0.35
