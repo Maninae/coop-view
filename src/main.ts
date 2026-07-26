@@ -1,9 +1,9 @@
-/** Bootstrap only: load the private site data, hand off to the App. */
+/** Bootstrap only: load the site data (plain or password-gated), hand off to the App. */
 import { App } from './app/app'
-import { loadGroundTexture, loadSiteConfig } from './site/loader'
+import { loadSiteData } from './site/loader'
 
 async function boot(): Promise<void> {
-  const [site, groundTexture] = await Promise.all([loadSiteConfig(), loadGroundTexture()])
+  const { site, groundTexture } = await loadSiteData()
   const app = new App(site, groundTexture)
   app.start()
   document.getElementById('loading')?.remove()
