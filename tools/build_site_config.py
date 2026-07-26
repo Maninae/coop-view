@@ -2,9 +2,11 @@
 
 Converts lat/lon building rings to scene meters (+X east, +Z south, origin at
 the ground-texture center) and merges the hand-traced yard features, which are
-authored in PIXEL coordinates of the 1350px ground texture so they can be read
-straight off the satellite image. Output is gitignored; it contains the
-family's location.
+authored in scene METERS so they survive ground-texture re-stitches at any
+extent. Output is gitignored; it contains the family's location.
+
+To trace a new feature off the current texture:
+meters = (px - px_size/2) * (extent_m / px_size), with ground-meta.json values.
 
 Run: python3 tools/build_site_config.py   (from the repo root)
 """
@@ -19,25 +21,26 @@ PRIVATE_DIR = os.path.join(REPO_ROOT, "assets-private")
 # so it lives only in the gitignored seed file.
 with open(os.path.join(PRIVATE_DIR, "site-seed.json")) as seed_file:
     TARGET_OSM_WAY_ID = json.load(seed_file)["target_osm_way_id"]
+
 HOUSE_HEIGHT_DEFAULT_M = 4.6
 TARGET_HOUSE_HEIGHT_M = 5.2
-HOUSE_KEEP_RADIUS_M = 44.0     # drop buildings entirely outside the ground square
+HOUSE_KEEP_MARGIN_M = 6.0      # keep buildings poking past the ground edge
 
-# ---- Hand-traced features, in ground-texture pixel coords (1350x1350) -------
-COOP_PX = (1048, 792)
-YARD_POLYGON_PX = [(930, 725), (1150, 745), (1160, 890), (935, 880)]
-TREES_PX = [
-    # (px, py, height_m, canopy_radius_m): back-fence cluster + driveway tree
-    (560, 830, 8.0, 3.2),
-    (640, 900, 9.0, 3.8),
-    (700, 960, 7.0, 3.0),
-    (510, 640, 6.0, 2.5),
-    (1035, 555, 4.0, 1.8),
+# ---- Hand-traced features, in scene METERS (+X east, +Z south) --------------
+COOP_M = (22.10, 6.93)
+YARD_POLYGON_M = [(15.11, 2.96), (28.15, 4.15), (28.74, 12.74), (15.41, 12.15)]
+TREES_M = [
+    # (x, z, height_m, canopy_radius_m): back-fence cluster + driveway tree
+    (-6.81, 9.19, 8.0, 3.2),
+    (-2.07, 13.33, 9.0, 3.8),
+    (1.48, 16.89, 7.0, 3.0),
+    (-9.78, -2.07, 6.0, 2.5),
+    (21.33, -7.11, 4.0, 1.8),
 ]
-FENCES_PX = [
-    [(905, 445), (515, 610)],      # north property line
-    [(940, 905), (555, 1060)],     # south property line
-    [(515, 610), (555, 1060)],     # back (west) fence
+FENCES_M = [
+    [(13.63, -13.63), (-9.48, -3.85)],     # north property line
+    [(15.70, 13.63), (-7.11, 22.81)],      # south property line
+    [(-9.48, -3.85), (-7.11, 22.81)],      # back (west) fence
 ]
 
 
@@ -58,6 +61,7 @@ def main() -> None:
     center_lat = ground_meta["center_lat"]
     center_lon = ground_meta["center_lon"]
     m_per_deg_lat, m_per_deg_lon = meters_per_degree(center_lat)
+    keep_radius = ground_meta["extent_m"] / 2 + HOUSE_KEEP_MARGIN_M
 
     def lonlat_to_scene(lon: float, lat: float):
         return {
@@ -65,21 +69,12 @@ def main() -> None:
             "z": round((center_lat - lat) * m_per_deg_lat, 2),
         }
 
-    meters_per_px = ground_meta["extent_m"] / ground_meta["px"]
-    half_px = ground_meta["px"] / 2.0
-
-    def px_to_scene(px: float, py: float):
-        return {
-            "x": round((px - half_px) * meters_per_px, 2),
-            "z": round((py - half_px) * meters_per_px, 2),
-        }
-
     houses = []
     for way in osm["elements"]:
         ring = [lonlat_to_scene(p["lon"], p["lat"]) for p in way["geometry"]]
         if len(ring) > 1 and ring[0] == ring[-1]:
             ring = ring[:-1]
-        if not any(abs(p["x"]) <= HOUSE_KEEP_RADIUS_M and abs(p["z"]) <= HOUSE_KEEP_RADIUS_M
+        if not any(abs(p["x"]) <= keep_radius and abs(p["z"]) <= keep_radius
                    for p in ring):
             continue
         is_target = way["id"] == TARGET_OSM_WAY_ID
@@ -107,20 +102,20 @@ def main() -> None:
             "attribution": ground_meta["attribution"],
         },
         "houses": houses,
-        "fences": [[px_to_scene(px, py) for (px, py) in line] for line in FENCES_PX],
+        "fences": [[{"x": x, "z": z} for (x, z) in line] for line in FENCES_M],
         "trees": [
-            {"pos": px_to_scene(px, py), "heightM": h, "canopyRadiusM": r}
-            for (px, py, h, r) in TREES_PX
+            {"pos": {"x": x, "z": z}, "heightM": h, "canopyRadiusM": r}
+            for (x, z, h, r) in TREES_M
         ],
-        "coop": {"pos": px_to_scene(*COOP_PX), "rotationYRad": round(coop_rotation, 3)},
-        "yard": [px_to_scene(px, py) for (px, py) in YARD_POLYGON_PX],
+        "coop": {"pos": {"x": COOP_M[0], "z": COOP_M[1]}, "rotationYRad": round(coop_rotation, 3)},
+        "yard": [{"x": x, "z": z} for (x, z) in YARD_POLYGON_M],
     }
 
     out_path = os.path.join(PRIVATE_DIR, "site-config.json")
     with open(out_path, "w") as f:
         json.dump(site_config, f, indent=2)
-    print(f"wrote {out_path}: {len(houses)} houses "
-          f"(target at {target['polygon'][0]}), {len(TREES_PX)} trees")
+    print(f"wrote {out_path}: {len(houses)} houses, "
+          f"extent {ground_meta['extent_m']}m")
 
 
 if __name__ == "__main__":

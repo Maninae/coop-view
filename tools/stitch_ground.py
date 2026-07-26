@@ -20,7 +20,7 @@ with open(os.path.join(OUT_DIR, "site-seed.json")) as seed_file:
     SITE_SEED = json.load(seed_file)
 CENTER_LAT = SITE_SEED["center_lat"]
 CENTER_LON = SITE_SEED["center_lon"]
-HALF_EXTENT_GROUND_M = 40.0          # 80m x 80m ground square
+HALF_EXTENT_GROUND_M = SITE_SEED["half_extent_m"]
 TILE_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
 
 EARTH_RADIUS_M = 6378137.0
