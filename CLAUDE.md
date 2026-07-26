@@ -6,9 +6,12 @@ coop, and two procedural hens wandering the lawn. The sky tracks the real
 clock via suncalc: actual sun and moon positions, golden hour, stars at night,
 windows that glow after dusk.
 
-**Local-only by design.** This renders a family home. The repo must never
-gain a public remote, and no committed file may contain the address or
-coordinates. All location data lives in gitignored `assets-private/`.
+**Privacy model.** This renders a family home. The repo is public, so no
+committed file may contain the address, coordinates, OSM way id, or plaintext
+imagery. All location data lives in gitignored `assets-private/`; the public
+demo ships only AES-GCM blobs in `public/assets-encrypted/` (see
+`tools/encrypt-assets.mjs`), unlocked in-browser by a passphrase that is never
+stored in the repo (local copy: `assets-private/passphrase.txt`).
 
 ## Commands
 
