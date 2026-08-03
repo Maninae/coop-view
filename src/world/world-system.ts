@@ -4,6 +4,7 @@
  *  (windows glow at night, foliage cools). */
 import * as THREE from 'three'
 import type { SiteConfig, SkyState, WorldSystem } from '../types'
+import { createCars } from './cars'
 import { createCoop } from './coop'
 import { createFences } from './fences'
 import { createGround } from './ground'
@@ -14,7 +15,7 @@ export function createWorldSystem(site: SiteConfig, groundTexture: THREE.Texture
   const group = new THREE.Group()
   group.name = 'world'
 
-  group.add(createGround(site.ground, groundTexture))
+  group.add(createGround(site.ground, groundTexture, site.roads))
 
   const houses = createHouses(site)
   group.add(houses.group)
@@ -25,6 +26,8 @@ export function createWorldSystem(site: SiteConfig, groundTexture: THREE.Texture
   group.add(trees.group)
 
   group.add(createCoop(site.coop))
+
+  group.add(createCars(site))
 
   return {
     group,
