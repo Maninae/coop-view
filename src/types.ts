@@ -40,6 +40,28 @@ export interface CoopPlacement {
   rotationYRad: number
 }
 
+export type CarKind = 'compact' | 'sedan' | 'suv' | 'pickup'
+
+/** A parked car traced from the satellite imagery, rendered as a 3D model. */
+export interface CarPlacement {
+  pos: Vec2
+  /** Applied directly as mesh.rotation.y; local +Z is the car's forward axis. */
+  rotationYRad: number
+  kind: CarKind
+  /** Body paint sampled from the imagery. */
+  colorHex: number
+  /** Street parking sits down on the sunken road surface; driveways don't. */
+  onStreet: boolean
+}
+
+/** A road corridor: the ground mesh sinks by the road-drop inside it,
+ *  producing a real curb face at its edge. */
+export interface RoadRibbon {
+  /** Centerline polyline in scene meters. */
+  path: Vec2[]
+  halfWidthM: number
+}
+
 /** Everything the app knows about the site. Loaded at runtime from
  *  /assets-private/site-config.json; never bundled, never committed. */
 export interface SiteConfig {
@@ -51,6 +73,8 @@ export interface SiteConfig {
   fences: Vec2[][]
   trees: TreePlacement[]
   coop: CoopPlacement
+  cars: CarPlacement[]
+  roads: RoadRibbon[]
   /** Polygon the chickens roam inside (their yard). */
   yard: Vec2[]
 }

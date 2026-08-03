@@ -40,6 +40,14 @@ export const PALETTE = {
 export const HOUSE_HEIGHT_DEFAULT_M = 4.6
 export const FENCE_HEIGHT_M = 1.8
 
+/** Roads sink below parcel level so sidewalks and lawns get a real curb
+ *  face; parcels stay at y=0 so houses/trees/chickens need no offset. */
+export const GROUND_ROAD_DROP_M = 0.14
+/** Horizontal width of the curb step in the displaced ground mesh. */
+export const CURB_RAMP_M = 0.3
+/** Ground plane subdivision (segments per side) for the curb displacement. */
+export const GROUND_GRID_SEGMENTS = 768
+
 /** The two residents. */
 export const CHICKEN_PRESETS = [
   { name: 'Pidgey', bodyColor: 0x9c5b33, accentColor: 0x6e3d20 },
